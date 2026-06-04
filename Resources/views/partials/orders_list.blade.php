@@ -20,7 +20,7 @@
 			<li><strong>Username:</strong> <a href="{!! $username_url !!}" target="_blank">{{$results->user_login}}</a></li>
             <li><strong>Level:</strong> {{$results->level}} (
             @if( $results->order_id != 0 )
-            <a href="{{$url}}wp-admin/admin.php?page=pmpro-orders&order={{$results->order_id}}" target="_blank">{{$results->order_total}}</a>
+            <a href="{{$url}}wp-admin/admin.php?page=pmpro-orders&id={{$results->order_id}}" target="_blank">{{$results->order_total}}</a>
             @else
             {{ __("N/A") }}
             @endif
@@ -28,7 +28,7 @@
             </li>            
             <li><strong>Refunded:</strong> @if( $results->refunds_last_order_id )
             <span style="color:red;">{{ __("Yes") }}</span>
-            ( <a href="{{$url}}wp-admin/admin.php?page=pmpro-orders&order={{$results->refunds_last_order_id}}" target="_blank">#{{$results->refunds_last_order_id}}</a> )
+            ( <a href="{{$url}}wp-admin/admin.php?page=pmpro-orders&id={{$results->refunds_last_order_id}}" target="_blank">#{{$results->refunds_last_order_id}}</a> )
             @else
             {{ __("No") }}
             @endif
