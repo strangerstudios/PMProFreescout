@@ -11,6 +11,15 @@ class PmproFreescoutController extends Controller
 {
 
     /**
+     * Every action in this controller needs a logged-in helpdesk user,
+     * the same way FreeScout's core controllers do it.
+     */
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+    /**
      * Function to show the settings page for Paid Memberships Pro authentication.
      */
     public function mailboxSettings($id) {
@@ -64,10 +73,21 @@ class PmproFreescoutController extends Controller
         switch( $request->action ) {
             case 'orders':
                 // Get orders and stuff.
-                // Get the Mailbox
-                $mailbox = null;
-                if ( $request->mailbox_id ) {
-                    $mailbox = Mailbox::find( $request->mailbox_id );
+                // Get the Mailbox. The user must be allowed to view it.
+                $mailbox = Mailbox::findOrFail( $request->mailbox_id );
+                if ( ! $request->user()->can( 'view', $mailbox ) ) {
+                    abort( 403 );
+                }
+
+                // Only use this mailbox's own PMPro credentials. Never fall back to the global config here.
+                if ( ! \PmproFreescout::isMailboxApiEnabled( $mailbox ) ) {
+                    $response['msg'] = __( 'Paid Memberships Pro is not set up for this mailbox.' );
+                    break;
+                }
+
+                if ( ! filter_var( $request->customer_email, FILTER_VALIDATE_EMAIL ) ) {
+                    $response['msg'] = __( 'Invalid email address.' );
+                    break;
                 }
 
                 $settings = \PmproFreescout::getMailboxSettings( $mailbox );
