@@ -185,6 +185,7 @@ class PmproFreescoutServiceProvider extends ServiceProvider
 			$client = new Client([
 				'timeout'     => 10,
 				'allow_redirects' => true,
+				'http_errors' => false,
 				'auth'        => [$username, $password],
 			]);
 
@@ -261,7 +262,7 @@ class PmproFreescoutServiceProvider extends ServiceProvider
                 break;
             case 0:
             case 404:
-                $descr = __('Store not found at the specified URL');
+                $descr = __('No data found');
                 break;
             case 500:
                 $descr = __('Internal store error');
