@@ -204,6 +204,12 @@ class PmproFreescoutServiceProvider extends ServiceProvider
 				\Cache::put($cache_key, $response['data'], 60);
 			} else {
 				$response['error'] = self::errorCodeDescr($status_code);
+
+				// The endpoint answers 404 for an unknown customer. WordPress uses rest_no_route when there is no endpoint.
+				$error = json_decode( $body );
+				if ( $status_code === 404 && ! empty( $error->code ) && $error->code !== 'rest_no_route' ) {
+					$response['error'] = __('No data found');
+				}
 			}
 		} catch (GuzzleException $e) {
 			$response['error'] = $e->getMessage();
@@ -262,7 +268,7 @@ class PmproFreescoutServiceProvider extends ServiceProvider
                 break;
             case 0:
             case 404:
-                $descr = __('No data found');
+                $descr = __('Store not found at the specified URL');
                 break;
             case 500:
                 $descr = __('Internal store error');
